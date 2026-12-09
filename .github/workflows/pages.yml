@@ -44,9 +44,12 @@ jobs:
       - name: Build site
         working-directory: react-app
         run: npm run build
-      - name: Add SPA fallback for direct links
+      - name: Add public catalog entry point and SPA fallback
         working-directory: react-app
-        run: cp dist/index.html dist/404.html
+        run: |
+          mkdir -p dist/smartphones
+          cp dist/index.html dist/smartphones/index.html
+          cp dist/index.html dist/404.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -3,7 +3,7 @@
 ## Datos para la entrega
 
 - **Repositorio:** https://github.com/SergioQuirogaArnez2025/MobileZone
-- **Aplicación:** https://sergioquirogaarnez2025.github.io/MobileZone/
+- **Catálogo público para compartir en el foro:** https://sergioquirogaarnez2025.github.io/MobileZone/smartphones/
 - **Informe procesual:** `docs/informe-procesual-mobilezone.md`
 - **Duración sugerida del video:** 5 a 7 minutos.
 

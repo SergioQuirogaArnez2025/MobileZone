@@ -230,16 +230,18 @@ function App() {
   }
   const showProduct = (product) => setModalProduct(product)
 
+  const requiresSignIn = SUPABASE_CONFIGURED && authReady && !session?.user
+
   let page
   switch (location.path) {
     case '/smartphones':
-      page = <SmartphonesPage initialSearch={new URLSearchParams(location.search).get('search') || ''} remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} />
+      page = <SmartphonesPage initialSearch={new URLSearchParams(location.search).get('search') || ''} remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} requiresSignIn={requiresSignIn} />
       break
     case '/comparar':
-      page = <ComparePage remoteProducts={remoteProducts} onAdd={addToCart} />
+      page = <ComparePage remoteProducts={remoteProducts} onAdd={addToCart} requiresSignIn={requiresSignIn} />
       break
     case '/ofertas':
-      page = <OffersPage remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} />
+      page = <OffersPage remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} requiresSignIn={requiresSignIn} />
       break
     case '/contacto':
       page = <ContactPage />
@@ -248,13 +250,13 @@ function App() {
       page = <CartPage items={cartItems} isAuthenticated={Boolean(session?.user)} loading={!authReady || cartLoading} error={cartError} onQuantityChange={changeQuantity} onRemove={removeFromCart} onNavigate={navigate} />
       break
     case '/cuenta':
-      page = <AccountPage session={session} onSessionChange={setSession} />
+      page = <AccountPage session={session} onSessionChange={setSession} onNavigate={navigate} />
       break
     case '/landing':
-      page = <LandingPage remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} onNavigate={navigate} />
+      page = <LandingPage remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} requiresSignIn={requiresSignIn} onNavigate={navigate} />
       break
     case '/inicio':
-      page = <HomePage searchRef={homeSearchRef} searchValue={homeSearch} setSearchValue={setHomeSearch} remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} onNavigate={navigate} />
+      page = <HomePage searchRef={homeSearchRef} searchValue={homeSearch} setSearchValue={setHomeSearch} remoteProducts={remoteProducts} onOpen={showProduct} onAdd={addToCart} requiresSignIn={requiresSignIn} onNavigate={navigate} />
       break
     default:
       page = <NotFoundPage onNavigate={navigate} />
@@ -268,7 +270,7 @@ function App() {
       {authError && <p className="integration-notice integration-notice--error" role="alert">No se pudo comprobar la sesión: {authError}</p>}
       {page}
       <StatusToast key={cartNotice?.id || 'empty'} message={cartNotice?.message || ''} type={cartNotice?.type} />
-      <ProductModal product={modalProduct} onClose={() => setModalProduct(null)} onAdd={addToCart} />
+      <ProductModal product={modalProduct} onClose={() => setModalProduct(null)} onAdd={addToCart} requiresSignIn={requiresSignIn} />
     </SiteShell>
   )
 }

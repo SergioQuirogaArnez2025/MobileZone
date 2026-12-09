@@ -3,7 +3,7 @@ import { navItems } from '../data/catalog.js'
 
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '')
 
-function RouteLink({ path, onNavigate, children, className = '', onClick, target, download, rel, ...props }) {
+export function RouteLink({ path, onNavigate, children, className = '', onClick, target, download, rel, ...props }) {
   return (
     <a
       href={`${BASE_PATH}${path}`}

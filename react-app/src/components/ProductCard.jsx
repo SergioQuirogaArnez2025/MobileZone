@@ -1,4 +1,7 @@
-export function ProductCard({ product, onOpen, onAdd, favorite = false, onFavorite, offer = false }) {
+import { useId } from 'react'
+
+export function ProductCard({ product, onOpen, onAdd, requiresSignIn, favorite = false, onFavorite, offer = false }) {
+  const signInHintId = useId()
   const productImage = <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
 
   return (
@@ -20,9 +23,10 @@ export function ProductCard({ product, onOpen, onAdd, favorite = false, onFavori
           </div>
           <div className="product-actions">
             {onOpen && <button className="button button--icon-outline" type="button" aria-label={`Ver detalles de ${product.name}`} onClick={() => onOpen(product)}><span className="material-symbols-outlined" aria-hidden="true">info</span></button>}
-            <button className="button button--primary" type="button" onClick={() => onAdd(product)}><span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>Añadir</span></button>
+            <button className="button button--primary" type="button" aria-describedby={requiresSignIn ? signInHintId : undefined} onClick={() => onAdd(product)}><span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>Añadir</span></button>
           </div>
         </div>
+        {requiresSignIn && <p className="cart-sign-in-hint" id={signInHintId}>Inicia sesión para añadir al carrito.</p>}
       </div>
     </article>
   )

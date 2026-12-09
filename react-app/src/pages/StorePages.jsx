@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { catalogProducts, comparisonProducts, comparisonSpecs, homeProducts, landingProducts, offerProducts, productPrices, storePhoto } from '../data/catalog.js'
+import { RouteLink } from '../components/SiteShell.jsx'
 import { formatPrice } from '../components/ProductCard.jsx'
 import { ProductCard } from '../components/ProductCard.jsx'
 import { MAX_CART_QUANTITY } from '../cart.js'
@@ -12,18 +13,18 @@ function fromRemoteCatalog(product, remoteProducts) {
   return remoteProduct ? { ...product, ...remoteProduct, id: product.id } : product
 }
 
-function ProductGrid({ products, remoteProducts, onOpen, onAdd, favorites, onFavorite, offer = false }) {
+function ProductGrid({ products, remoteProducts, onOpen, onAdd, requiresSignIn, favorites, onFavorite, offer = false }) {
   return (
     <div className="product-grid">
       {products.map((product) => {
         const catalogProduct = fromRemoteCatalog(product, remoteProducts)
-        return <ProductCard key={product.id} product={catalogProduct} onOpen={onOpen} onAdd={onAdd} favorite={favorites?.has(product.id)} onFavorite={onFavorite} offer={offer} />
+        return <ProductCard key={product.id} product={catalogProduct} onOpen={onOpen} onAdd={onAdd} requiresSignIn={requiresSignIn} favorite={favorites?.has(product.id)} onFavorite={onFavorite} offer={offer} />
       })}
     </div>
   )
 }
 
-export function HomePage({ searchRef, searchValue, setSearchValue, remoteProducts, onOpen, onAdd, onNavigate }) {
+export function HomePage({ searchRef, searchValue, setSearchValue, remoteProducts, onOpen, onAdd, requiresSignIn, onNavigate }) {
   const [brand, setBrand] = useState('all')
   const brands = [
     { id: 'all', label: 'Todas' },
@@ -73,14 +74,14 @@ export function HomePage({ searchRef, searchValue, setSearchValue, remoteProduct
           <p className="eyebrow">Selección MobileZone</p>
           <h2>Catálogo Premium</h2>
         </div>
-        {filteredProducts.length ? <ProductGrid products={filteredProducts} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} /> : <p className="empty-results">No encontramos productos que coincidan con la búsqueda.</p>}
+        {filteredProducts.length ? <ProductGrid products={filteredProducts} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} requiresSignIn={requiresSignIn} /> : <p className="empty-results">No encontramos productos que coincidan con la búsqueda.</p>}
         <div className="section-tail"><button className="button button--secondary" type="button" onClick={() => onNavigate('/smartphones')}>Ver catálogo completo<span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button></div>
       </section>
     </main>
   )
 }
 
-export function SmartphonesPage({ initialSearch = '', remoteProducts, onOpen, onAdd }) {
+export function SmartphonesPage({ initialSearch = '', remoteProducts, onOpen, onAdd, requiresSignIn }) {
   const [query, setQuery] = useState(initialSearch)
   const [brands, setBrands] = useState(() => initialSearch ? [] : ['Apple', 'Samsung'])
   const [maxPrice, setMaxPrice] = useState(1500)
@@ -135,7 +136,7 @@ export function SmartphonesPage({ initialSearch = '', remoteProducts, onOpen, on
             </select>
           </label>
         </div>
-        {products.length ? <ProductGrid products={products} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} favorites={favorites} onFavorite={toggleFavorite} /> : <p className="empty-results">No hay productos con esos filtros. <button type="button" className="text-button" onClick={clearFilters}>Limpiar filtros</button></p>}
+        {products.length ? <ProductGrid products={products} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} requiresSignIn={requiresSignIn} favorites={favorites} onFavorite={toggleFavorite} /> : <p className="empty-results">No hay productos con esos filtros. <button type="button" className="text-button" onClick={clearFilters}>Limpiar filtros</button></p>}
       </section>
     </main>
   )
@@ -152,14 +153,15 @@ export function NotFoundPage({ onNavigate }) {
   )
 }
 
-export function ComparePage({ remoteProducts, onAdd }) {
+export function ComparePage({ remoteProducts, onAdd, requiresSignIn }) {
   return (
     <main className="compare-page page-wrap">
       <div className="page-intro"><p className="eyebrow">Elige con claridad</p><h1>Compara de un vistazo</h1><p>Analiza las especificaciones técnicas lado a lado y encuentra el smartphone perfecto para tus necesidades. Nuestra selección premium, simplificada para ti.</p></div>
       <div className="comparison-scroll" role="region" aria-label="Tabla comparativa de smartphones" tabIndex="0">
         <div className="comparison-table">
           <div className="comparison-row comparison-row--products"><div className="comparison-label">Características</div>{comparisonProducts.map((item) => { const product = fromRemoteCatalog(item, remoteProducts); return <div className="comparison-product" key={product.id}>
-            <div className="comparison-product__image"><img src={product.image} alt={product.name} loading="lazy" /></div><h2>{product.name}</h2><span className="comparison-tag">{product.badge}</span><p>{product.tagline}</p><strong>{formatPrice(product.price)}</strong><button className="button button--secondary button--wide" type="button" onClick={() => onAdd(product)}>Comprar {formatPrice(product.price)}</button>
+            <div className="comparison-product__image"><img src={product.image} alt={product.name} loading="lazy" /></div><h2>{product.name}</h2><span className="comparison-tag">{product.badge}</span><p>{product.tagline}</p><strong>{formatPrice(product.price)}</strong><button className="button button--secondary button--wide" type="button" aria-describedby={requiresSignIn ? `comparison-sign-in-${product.id}` : undefined} onClick={() => onAdd(product)}>Comprar {formatPrice(product.price)}</button>
+            {requiresSignIn && <p className="cart-sign-in-hint" id={`comparison-sign-in-${product.id}`}>Inicia sesión para añadir al carrito.</p>}
           </div>})}</div>
           {comparisonSpecs.map((spec, rowIndex) => <div className="comparison-row" key={spec.label}>
             <div className="comparison-label"><span className="material-symbols-outlined" aria-hidden="true">{spec.icon}</span>{spec.label}</div>
@@ -172,7 +174,7 @@ export function ComparePage({ remoteProducts, onAdd }) {
   )
 }
 
-export function OffersPage({ remoteProducts, onOpen, onAdd }) {
+export function OffersPage({ remoteProducts, onOpen, onAdd, requiresSignIn }) {
   const [category, setCategory] = useState('Todos')
   const [favorites, setFavorites] = useState(() => new Set())
   const [email, setEmail] = useState('')
@@ -196,7 +198,7 @@ export function OffersPage({ remoteProducts, onOpen, onAdd }) {
       </section>
       <section className="offers-section" id="ofertas">
         <div className="section-heading section-heading--row"><div><p className="eyebrow">Selección de temporada</p><h2>Ofertas Destacadas</h2><p>Los dispositivos más buscados con descuentos exclusivos.</p></div><div className="filter-chips" aria-label="Categoría de ofertas">{['Todos', 'Smartphones', 'Accesorios'].map((item) => <button className={`filter-chip${category === item ? ' is-active' : ''}`} type="button" aria-pressed={category === item} key={item} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
-        <ProductGrid products={visibleOffers} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} favorites={favorites} onFavorite={toggleFavorite} offer />
+        <ProductGrid products={visibleOffers} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} requiresSignIn={requiresSignIn} favorites={favorites} onFavorite={toggleFavorite} offer />
       </section>
       <section className="newsletter-section">
         <div className="newsletter-panel"><span className="material-symbols-outlined newsletter-icon" aria-hidden="true">mail</span><p className="eyebrow">Boletín MobileZone</p><h2>No te pierdas ninguna oferta</h2><p>Suscríbete a nuestra newsletter y recibe notificaciones anticipadas de nuestras promociones flash y descuentos exclusivos.</p>
@@ -280,16 +282,16 @@ export function CartPage({ items, isAuthenticated, loading, error, onQuantityCha
   )
 }
 
-export function LandingPage({ remoteProducts, onOpen, onAdd, onNavigate }) {
+export function LandingPage({ remoteProducts, onOpen, onAdd, requiresSignIn, onNavigate }) {
   return (
     <main className="landing-page">
       <section className="landing-hero page-wrap"><div><p className="eyebrow">MobileZone Premium</p><h1>Find the perfect smartphone for you</h1><p>Compare smartphones, check prices and specifications, and find the best deals in one place. Experience seamless performance and premium design.</p><div className="hero-actions"><button className="button button--primary" type="button" onClick={() => onNavigate('/smartphones')}>Explore smartphones</button><button className="button button--secondary" type="button" onClick={() => onNavigate('/ofertas')}>View offers</button></div></div><div className="landing-hero__visual"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuABEgRJ9PKYkL0lZJhdFrT-i-6OifMXTjvjNlSaluwDgfoAY0Eqtsoj1W1BzDyGhIC40HU-pVUrAwIG5w8ymx_DBnruFh1vhct0UNPyrmYQEyLtV430WPgs0P6EkHWvdW374AtXK5FrU5Laj_xsNcAzDDAn2G1Jm8bYgbIe-4U2BpMHekEh54ccXiipgdogOpUUhd_miZR2ll4zMpWhogo5aSWccGjPDItGQyPecLtiXsy9Vi45lc6y" alt="Selección de smartphones premium" /></div></section>
-      <section className="content-section"><div className="section-heading section-heading--center"><p className="eyebrow">Curated for you</p><h2>Featured smartphones</h2><p>Explore our most popular models</p></div><ProductGrid products={landingProducts} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} /></section>
+      <section className="content-section"><div className="section-heading section-heading--center"><p className="eyebrow">Curated for you</p><h2>Featured smartphones</h2><p>Explore our most popular models</p></div><ProductGrid products={landingProducts} remoteProducts={remoteProducts} onOpen={onOpen} onAdd={onAdd} requiresSignIn={requiresSignIn} /></section>
     </main>
   )
 }
 
-export function AccountPage({ session, onSessionChange }) {
+export function AccountPage({ session, onSessionChange, onNavigate }) {
   const [mode, setMode] = useState('sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -341,6 +343,10 @@ export function AccountPage({ session, onSessionChange }) {
   return (
     <main className="account-page page-wrap">
       <section className="account-panel">
+        <RouteLink path="/smartphones/" onNavigate={onNavigate} className="account-catalog-link">
+          <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          Volver al catálogo
+        </RouteLink>
         <p className="eyebrow">Cuenta MobileZone</p>
         <h1>{session ? 'Tu cuenta' : mode === 'sign-up' ? 'Crear cuenta' : 'Iniciar sesión'}</h1>
         {session ? <>

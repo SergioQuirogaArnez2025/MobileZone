@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { formatPrice } from './ProductCard.jsx'
 
-export default function ProductModal({ product, onClose, onAdd }) {
+export default function ProductModal({ product, onClose, onAdd, requiresSignIn }) {
   useEffect(() => {
     if (!product) return undefined
     const closeOnEscape = (event) => { if (event.key === 'Escape') onClose() }
@@ -25,7 +25,8 @@ export default function ProductModal({ product, onClose, onAdd }) {
             <h3>Especificaciones clave</h3>
             <ul>{(product.specs || []).map((spec) => <li key={spec}><span className="material-symbols-outlined" aria-hidden="true">check_circle</span>{spec}</li>)}</ul>
           </div>
-          <button className="button button--primary button--wide" type="button" onClick={() => { onAdd(product); onClose() }}><span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>Añadir al carrito</button>
+          <button className="button button--primary button--wide" type="button" aria-describedby={requiresSignIn ? 'modal-sign-in-hint' : undefined} onClick={() => { onAdd(product); onClose() }}><span className="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>Añadir al carrito</button>
+          {requiresSignIn && <p className="cart-sign-in-hint" id="modal-sign-in-hint">Inicia sesión para añadir al carrito.</p>}
         </div>
       </section>
     </div>
