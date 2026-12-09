@@ -25,7 +25,13 @@ export function RouteLink({ path, onNavigate, children, className = '', onClick,
   )
 }
 
-export function Header({ currentPath, cartCount, onNavigate, onFocusHomeSearch, onSearch }) {
+export function Header({ currentPath, cartCount, isAuthenticated, onNavigate, onFocusHomeSearch, onSearch }) {
+  const accountStatus = isAuthenticated && (
+    <>
+      <span className="account-status-dot" aria-hidden="true" />
+      <span className="sr-only">, sesión iniciada</span>
+    </>
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -56,7 +62,7 @@ export function Header({ currentPath, cartCount, onNavigate, onFocusHomeSearch, 
                 className={currentPath === item.path ? 'nav-link is-active' : 'nav-link'}
                 aria-current={currentPath === item.path ? 'page' : undefined}
               >
-                {item.label}
+                {item.label}{item.path === '/cuenta' && accountStatus}
               </RouteLink>
             ))}
           </nav>
@@ -78,7 +84,7 @@ export function Header({ currentPath, cartCount, onNavigate, onFocusHomeSearch, 
         </div>
         {menuOpen && (
           <nav className="mobile-menu" aria-label="Navegación móvil">
-            {navItems.map((item) => <RouteLink key={item.path} path={item.path} onNavigate={navigateFromMenu}>{item.label}</RouteLink>)}
+            {navItems.map((item) => <RouteLink key={item.path} path={item.path} onNavigate={navigateFromMenu}>{item.label}{item.path === '/cuenta' && accountStatus}</RouteLink>)}
           </nav>
         )}
       </header>
@@ -126,10 +132,10 @@ export function Footer({ onNavigate }) {
   )
 }
 
-export function SiteShell({ currentPath, cartCount, onNavigate, onFocusHomeSearch, onSearch, children }) {
+export function SiteShell({ currentPath, cartCount, isAuthenticated, onNavigate, onFocusHomeSearch, onSearch, children }) {
   return (
     <div className="app-shell">
-      <Header currentPath={currentPath} cartCount={cartCount} onNavigate={onNavigate} onFocusHomeSearch={onFocusHomeSearch} onSearch={onSearch} />
+      <Header isAuthenticated={isAuthenticated} currentPath={currentPath} cartCount={cartCount} onNavigate={onNavigate} onFocusHomeSearch={onFocusHomeSearch} onSearch={onSearch} />
       {children}
       <Footer onNavigate={onNavigate} />
     </div>

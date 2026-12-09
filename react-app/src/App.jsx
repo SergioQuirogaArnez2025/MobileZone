@@ -264,7 +264,7 @@ function App() {
   }
 
   return (
-    <SiteShell currentPath={location.path} cartCount={cartCount} onNavigate={navigate} onFocusHomeSearch={openHomeSearch} onSearch={searchProducts}>
+    <SiteShell isAuthenticated={Boolean(session?.user)} currentPath={location.path} cartCount={cartCount} onNavigate={navigate} onFocusHomeSearch={openHomeSearch} onSearch={searchProducts}>
       {!SUPABASE_CONFIGURED && <p className="integration-notice" role="status">Supabase no está configurado. El catálogo mostrado es de demostración y no se guardan operaciones remotas.</p>}
       {productError && <p className="integration-notice integration-notice--error" role="alert">No se pudo cargar el catálogo remoto: {productError}</p>}
       {authError && <p className="integration-notice integration-notice--error" role="alert">No se pudo comprobar la sesión: {authError}</p>}
